@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>Daylight — a small space for your day</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10131c;
+      --panel: rgba(28, 33, 47, .88);
+      --panel-soft: #202638;
+      --text: #f4f2ed;
+      --muted: #a4abc0;
+      --line: rgba(255, 255, 255, .09);
+      --lime: #d6f278;
+      --lavender: #b6a5ff;
+      --coral: #ff987c;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 24px 56px;
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 14% 7%, rgba(103, 86, 174, .2), transparent 33%),
+        radial-gradient(ellipse at 89% 35%, rgba(117, 142, 79, .11), transparent 30%),
+        var(--bg);
+    }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    .shell { width: min(1040px, 100%); margin: 0 auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; margin-bottom: 44px; }
+    .brand { display: flex; gap: 11px; align-items: center; font-weight: 700; letter-spacing: .02em; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 12px; color: #19200b; background: var(--lime); font-size: 19px; }
+    .offline { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .offline::before { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); content: ""; box-shadow: 0 0 12px rgba(214, 242, 120, .6); }
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .eyebrow { margin: 0 0 8px; color: var(--lavender); font-size: 11px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(34px, 6vw, 54px); line-height: 1.03; letter-spacing: -.055em; font-weight: 650; }
+    .hero-copy { max-width: 310px; margin: 0 0 3px; color: var(--muted); text-align: right; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(310px, .75fr); gap: 18px; align-items: start; }
+    .column { display: grid; gap: 18px; }
+    .card { border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+    .tasks-card { padding: 24px; }
+    .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .subhead { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .count { padding: 5px 9px; color: var(--lime); border: 1px solid rgba(214, 242, 120, .22); border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .task-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .task-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 12px; border: 1px solid transparent; border-radius: 13px; background: rgba(255, 255, 255, .035); transition: background .15s, border-color .15s; }
+    .task-row:hover { border-color: var(--line); background: rgba(255, 255, 255, .06); }
+    .task-check { display: grid; flex: 0 0 19px; width: 19px; height: 19px; place-items: center; padding: 0; border: 1px solid #656d82; border-radius: 6px; background: transparent; cursor: pointer; }
+    .task-check[aria-pressed="true"] { color: #1b210f; border-color: var(--lime); background: var(--lime); }
+    .task-check[aria-pressed="true"]::after { content: "✓"; font-size: 13px; font-weight: 800; line-height: 1; }
+    .task-text { flex: 1; overflow-wrap: anywhere; }
+    .task-row.done .task-text { color: #7f879c; text-decoration: line-through; }
+    .remove-task { width: 28px; height: 28px; padding: 0; color: #8d94a8; border: 0; border-radius: 8px; background: transparent; cursor: pointer; opacity: 0; }
+    .task-row:hover .remove-task, .remove-task:focus-visible { opacity: 1; }
+    .remove-task:hover { color: var(--coral); background: rgba(255, 152, 124, .1); }
+    .empty { padding: 21px 10px; color: var(--muted); text-align: center; }
+    .add-form { display: flex; gap: 9px; margin-top: 15px; }
+    .add-form input { min-width: 0; flex: 1; padding: 12px 13px; color: var(--text); border: 1px solid var(--line); border-radius: 12px; outline: none; background: rgba(7, 10, 16, .25); }
+    .add-form input:focus, textarea:focus { border-color: rgba(182, 165, 255, .65); box-shadow: 0 0 0 3px rgba(182, 165, 255, .1); }
+    .add-form input::placeholder, textarea::placeholder { color: #777f94; }
+    .add-button { padding: 0 16px; color: #1d2114; border: 0; border-radius: 12px; background: var(--lime); font-weight: 750; cursor: pointer; transition: filter .15s, transform .15s; }
+    .add-button:hover, .primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .focus-card { padding: 22px 24px 24px; overflow: hidden; background: linear-gradient(145deg, rgba(44, 39, 73, .94), rgba(28, 33, 47, .94) 62%); }
+    .focus-top { display: flex; align-items: flex-start; justify-content: space-between; }
+    .focus-kicker { margin: 4px 0 0; color: #c7bddf; font-size: 12px; }
+    .focus-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; color: var(--lavender); background: rgba(182, 165, 255, .12); font-size: 17px; }
+    .timer-wrap { display: grid; place-items: center; padding: 23px 0 21px; }
+    .timer-ring { display: grid; width: 176px; aspect-ratio: 1; place-items: center; border-radius: 50%; background: conic-gradient(var(--lavender) var(--progress, 0deg), rgba(255,255,255,.1) 0); position: relative; }
+    .timer-ring::before { position: absolute; inset: 7px; border-radius: 50%; background: #26243a; content: ""; }
+    .timer-content { z-index: 1; text-align: center; }
+    .timer-value { font-size: 39px; font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -.05em; }
+    .timer-caption { margin-top: 1px; color: #b5aecb; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .timer-actions { display: flex; justify-content: center; gap: 9px; }
+    .primary, .secondary { min-width: 106px; padding: 10px 15px; border-radius: 11px; cursor: pointer; transition: filter .15s, transform .15s; }
+    .primary { color: #1d1c2a; border: 0; background: var(--lavender); font-weight: 750; }
+    .secondary { color: #d4d1e0; border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.04); }
+    .secondary:hover { background: rgba(255,255,255,.09); }
+    .notes-card { padding: 21px 22px 18px; }
+    .notes-title { display: flex; align-items: center; gap: 9px; }
+    .notes-title span { color: var(--coral); }
+    textarea { display: block; width: 100%; min-height: 125px; margin-top: 13px; padding: 13px; resize: vertical; color: var(--text); border: 1px solid var(--line); border-radius: 12px; outline: none; background: rgba(7, 10, 16, .23); }
+    .notes-footer { display: flex; justify-content: space-between; margin-top: 8px; color: #838ba0; font-size: 11px; }
+    .quote { padding: 18px 21px; color: #d7d2e9; border: 1px solid rgba(182, 165, 255, .16); border-radius: 18px; background: rgba(95, 81, 141, .11); font-size: 13px; }
+    .quote strong { display: block; margin-top: 8px; color: #8e87a9; font-size: 11px; font-weight: 500; }
+    footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; color: #747c90; font-size: 11px; }
+    :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    @media (max-width: 760px) {
+      body { padding: 25px 16px 36px; }
+      .topline { margin-bottom: 34px; }
+      .hero { display: block; margin-bottom: 23px; }
+      .hero-copy { margin-top: 12px; text-align: left; }
+      .grid { grid-template-columns: 1fr; }
+      .column { gap: 18px; }
+      .focus-card { grid-row: 1; }
+      .remove-task { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> daylight</div>
+      <div class="offline">Private on this device</div>
+    </header>
+
+    <section class="hero" aria-label="Today">
+      <div>
+        <p class="eyebrow" id="today-date">Your day</p>
+        <h1 id="greeting">Make room<br>for what matters.</h1>
+      </div>
+      <p class="hero-copy">A little task list, a quiet focus timer, and somewhere to catch your thoughts.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card tasks-card" aria-labelledby="tasks-title">
+        <div class="card-heading">
+          <div>
+            <h2 id="tasks-title">Today’s tasks</h2>
+            <p class="subhead" id="task-hint">Small steps count.</p>
+          </div>
+          <span class="count" id="task-count">0 left</span>
+        </div>
+        <ul class="task-list" id="task-list" aria-live="polite"></ul>
+        <form class="add-form" id="add-form">
+          <input id="new-task" maxlength="120" autocomplete="off" aria-label="New task" placeholder="Add a task for today…">
+          <button class="add-button" type="submit">Add task</button>
+        </form>
+      </section>
+
+      <div class="column">
+        <section class="card focus-card" aria-labelledby="focus-title">
+          <div class="focus-top">
+            <div>
+              <h2 id="focus-title">Focus session</h2>
+              <p class="focus-kicker" id="timer-status">One thing at a time.</p>
+            </div>
+            <span class="focus-icon" aria-hidden="true">◷</span>
+          </div>
+          <div class="timer-wrap">
+            <div class="timer-ring" id="timer-ring" role="timer" aria-label="25 minutes remaining">
+              <div class="timer-content">
+                <div class="timer-value" id="timer-value">25:00</div>
+                <div class="timer-caption">minutes of focus</div>
+              </div>
+            </div>
+          </div>
+          <div class="timer-actions">
+            <button class="primary" type="button" id="timer-toggle">Start focus</button>
+            <button class="secondary" type="button" id="timer-reset">Reset</button>
+          </div>
+        </section>
+
+        <section class="card notes-card" aria-labelledby="notes-title">
+          <div class="card-heading" style="margin-bottom:0">
+            <div>
+              <div class="notes-title"><span aria-hidden="true">✎</span><h2 id="notes-title">Quick notes</h2></div>
+              <p class="subhead">A thought worth keeping.</p>
+            </div>
+          </div>
+          <textarea id="notes" maxlength="2000" aria-label="Quick notes" placeholder="Jot something down…"></textarea>
+          <div class="notes-footer"><span id="save-state">Saved on this device</span><span id="note-count">0 / 2000</span></div>
+        </section>
+
+        <aside class="quote">“You do not have to see the whole staircase. Just take the first step.”<strong>— Martin Luther King Jr.</strong></aside>
+      </div>
+    </div>
+
+    <footer><span>Daylight keeps your list and notes in this browser.</span><span>No account · No setup</span></footer>
+  </main>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'daylight-demo-v1';
+      const FOCUS_LENGTH = 25 * 60;
+      const starterTasks = [
+        { id: 1, text: 'Pick one thing to focus on', done: false },
+        { id: 2, text: 'Take a proper break', done: false },
+        { id: 3, text: 'Make a little progress', done: true }
+      ];
+      const readState = () => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+        catch { return {}; }
+      };
+      const saved = readState();
+      let tasks = Array.isArray(saved.tasks) ? saved.tasks : starterTasks;
+      let focusRemaining = Number.isFinite(saved.focusRemaining) ? saved.focusRemaining : FOCUS_LENGTH;
+      let focusEnd = Number.isFinite(saved.focusEnd) ? saved.focusEnd : null;
+      let timerInterval = null;
+      const notes = document.getElementById('notes');
+      notes.value = typeof saved.notes === 'string' ? saved.notes : '';
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ tasks, notes: notes.value, focusRemaining, focusEnd })); }
+        catch { document.getElementById('save-state').textContent = 'Could not save in this browser'; }
+      }
+
+      function renderTasks() {
+        const list = document.getElementById('task-list');
+        list.replaceChildren();
+        if (tasks.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'empty';
+          empty.textContent = 'Nothing on the list yet. Add a small first step below.';
+          list.append(empty);
+        }
+        tasks.forEach(task => {
+          const row = document.createElement('li');
+          row.className = `task-row${task.done ? ' done' : ''}`;
+          const check = document.createElement('button');
+          check.className = 'task-check';
+          check.type = 'button';
+          check.setAttribute('aria-pressed', String(task.done));
+          check.setAttribute('aria-label', `${task.done ? 'Mark incomplete' : 'Complete'}: ${task.text}`);
+          check.addEventListener('click', () => {
+            tasks = tasks.map(item => item.id === task.id ? { ...item, done: !item.done } : item);
+            saveState(); renderTasks();
+          });
+          const label = document.createElement('span');
+          label.className = 'task-text';
+          label.textContent = task.text;
+          const remove = document.createElement('button');
+          remove.className = 'remove-task';
+          remove.type = 'button';
+          remove.textContent = '×';
+          remove.setAttribute('aria-label', `Remove: ${task.text}`);
+          remove.addEventListener('click', () => {
+            tasks = tasks.filter(item => item.id !== task.id);
+            saveState(); renderTasks();
+          });
+          row.append(check, label, remove);
+          list.append(row);
+        });
+        const left = tasks.filter(task => !task.done).length;
+        document.getElementById('task-count').textContent = `${left} ${left === 1 ? 'left' : 'left'}`;
+        document.getElementById('task-hint').textContent = tasks.length > 0 && left === 0 ? 'Everything on your list is done. Nice work.' : 'Small steps count.';
+      }
+
+      document.getElementById('add-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const input = document.getElementById('new-task');
+        const text = input.value.trim();
+        if (!text) { input.focus(); return; }
+        tasks.push({ id: Date.now() + Math.random(), text, done: false });
+        input.value = '';
+        saveState(); renderTasks(); input.focus();
+      });
+
+      function renderTimer() {
+        const mins = Math.floor(focusRemaining / 60);
+        const secs = focusRemaining % 60;
+        document.getElementById('timer-value').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        document.getElementById('timer-ring').style.setProperty('--progress', `${(1 - focusRemaining / FOCUS_LENGTH) * 360}deg`);
+        document.getElementById('timer-ring').setAttribute('aria-label', `${mins} minutes and ${secs} seconds remaining`);
+      }
+
+      function stopTimer(completed = false) {
+        if (timerInterval) window.clearInterval(timerInterval);
+        timerInterval = null;
+        focusEnd = null;
+        document.getElementById('timer-toggle').textContent = 'Start focus';
+        document.getElementById('timer-status').textContent = completed ? 'Session complete. Take a breath.' : 'One thing at a time.';
+        saveState();
+      }
+
+      function tick() {
+        focusRemaining = Math.max(0, Math.ceil((focusEnd - Date.now()) / 1000));
+        renderTimer();
+        if (focusRemaining === 0) stopTimer(true);
+      }
+
+      function startTimer() {
+        if (focusRemaining <= 0) focusRemaining = FOCUS_LENGTH;
+        focusEnd = Date.now() + focusRemaining * 1000;
+        document.getElementById('timer-toggle').textContent = 'Pause';
+        document.getElementById('timer-status').textContent = 'Stay with this one thing.';
+        saveState();
+        tick();
+        timerInterval = window.setInterval(tick, 250);
+      }
+
+      document.getElementById('timer-toggle').addEventListener('click', () => {
+        if (timerInterval) {
+          focusRemaining = Math.max(0, Math.ceil((focusEnd - Date.now()) / 1000));
+          stopTimer(); renderTimer();
+        } else startTimer();
+      });
+      document.getElementById('timer-reset').addEventListener('click', () => {
+        if (timerInterval) window.clearInterval(timerInterval);
+        timerInterval = null; focusEnd = null; focusRemaining = FOCUS_LENGTH;
+        document.getElementById('timer-status').textContent = 'One thing at a time.';
+        document.getElementById('timer-toggle').textContent = 'Start focus';
+        renderTimer(); saveState();
+      });
+
+      let noteSaveTimer;
+      notes.addEventListener('input', () => {
+        document.getElementById('note-count').textContent = `${notes.value.length} / 2000`;
+        document.getElementById('save-state').textContent = 'Saving…';
+        window.clearTimeout(noteSaveTimer);
+        noteSaveTimer = window.setTimeout(() => { saveState(); document.getElementById('save-state').textContent = 'Saved on this device'; }, 250);
+      });
+
+      const now = new Date();
+      document.getElementById('today-date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+      const hour = now.getHours();
+      const greeting = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
+      document.getElementById('greeting').innerHTML = `${greeting}<br>Make room for what matters.`;
+      renderTasks();
+      document.getElementById('note-count').textContent = `${notes.value.length} / 2000`;
+      if (focusEnd && focusEnd > Date.now()) {
+        focusRemaining = Math.ceil((focusEnd - Date.now()) / 1000);
+        document.getElementById('timer-toggle').textContent = 'Pause';
+        document.getElementById('timer-status').textContent = 'Stay with this one thing.';
+        tick(); timerInterval = window.setInterval(tick, 250);
+      } else {
+        if (focusEnd && focusEnd <= Date.now()) focusRemaining = 0;
+        renderTimer();
+      }
+    })();
+  </script>
+</body>
+</html>
